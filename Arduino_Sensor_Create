@@ -1,0 +1,30 @@
+#include <DHT.h>  // DHT szenzor könyvtár
+
+#define DHTPIN 2     // DHT11 Data pin (cseréld ki, ha más pinre kötötted)
+#define DHTTYPE DHT11  // DHT11 típus
+
+DHT dht(DHTPIN, DHTTYPE);  // DHT objektum létrehozása
+
+void setup() {
+  Serial.begin(9600);  // Soros kommunikáció indítása 9600 baud rate-en
+  dht.begin();         // DHT szenzor inicializálása
+  Serial.println("DHT11 szenzor inicializálva. Adatok küldése Raspberry Pi-re...");
+}
+
+void loop() {
+  delay(2000);  // Várakozás 2 másodpercet (DHT11 minimum 2s mintavételezési idő)
+
+  float humidity = dht.readHumidity();     // Páratartalom olvasása
+  float temperature = dht.readTemperature();  // Hőmérséklet olvasása (Celsius)
+
+  // Ellenőrizzük, hogy sikeres volt-e az olvasás
+  if (isnan(humidity) || isnan(temperature)) {
+    Serial.println("Hiba a DHT szenzor olvasásakor!");
+  } else {
+    // Adatok küldése soros porton keresztül (formátum: "Homerseklet: XX.XX Paratartalom: XX.XX")
+    Serial.print("Homerseklet: ");
+    Serial.print(temperature);
+    Serial.print(" Paratartalom: ");
+    Serial.println(humidity);
+  }
+}
